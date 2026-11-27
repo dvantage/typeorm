@@ -8,21 +8,33 @@
   </a>
   <br>
   <br>
-    <a href="https://www.npmjs.com/package/typeorm"><img src="https://img.shields.io/npm/v/typeorm" alt="NPM Version"/></a>
-    <a href="https://www.npmjs.com/package/typeorm"><img src="https://img.shields.io/npm/dm/typeorm" alt="NPM Downloads"/></a>
-    <a href="https://sonarcloud.io/summary/overall?id=typeorm_typeorm"><img src="https://sonarcloud.io/api/project_badges/measure?project=typeorm_typeorm&metric=coverage" alt="Coverage"/></a>
-    <a href=""><img src="https://img.shields.io/badge/License-MIT-teal.svg" alt="MIT License"/></a>
+    <a href="https://www.npmjs.com/package/@dvantage/typeorm"><img src="https://img.shields.io/npm/v/@dvantage/typeorm" alt="NPM Version"/></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-teal.svg" alt="MIT License"/></a>
   <br>
   <br>
 </div>
 
-**This is a fork of [TypeORM](https://github.com/typeorm/typeorm) 1.1.3.** It adds:
+[`@dvantage/typeorm`](https://www.npmjs.com/package/@dvantage/typeorm) is a fork of [TypeORM](https://github.com/typeorm/typeorm) 1.1.3.
 
-- `transaction()` runs the callback again after a CockroachDB `40001` serialization failure, see [Transaction retries](./docs/docs/transactions.mdx#transaction-retries).
-- Pessimistic locks on CockroachDB can cover only the rows a query returns, see [setLockRows](./docs/docs/query-builder/1-select-query-builder.md#setlockrows).
-- Find options keep the string-array `select` and `relations` syntax next to the object syntax, see [Upgrading from 0.3](./docs/docs/releases/1.0/02-upgrading-from-0.3.md#string-based-select-kept).
-- Find options keep `join` with `alias` and `leftJoin`, which joins a relation without selecting its columns, see [Upgrading from 0.3](./docs/docs/releases/1.0/02-upgrading-from-0.3.md#leftjoin-kept).
-- `SnakeNamingStrategy` names tables and columns in snake_case, the same way as `typeorm-naming-strategies`, see [Data Source Options](./docs/docs/data-source/2-data-source-options.md#common-data-source-options).
+## Differences from TypeORM
+
+- `transaction()` [retries its callback](./docs/docs/transactions.mdx#transaction-retries) after a CockroachDB `40001` serialization failure.
+- [`setLockRows`](./docs/docs/query-builder/1-select-query-builder.md#setlockrows) limits a pessimistic lock on CockroachDB to the rows a query returns.
+- Find options still accept [string arrays](./docs/docs/releases/1.0/02-upgrading-from-0.3.md#string-based-select-kept) for `select` and `relations`, alongside the object syntax.
+- Find options still support [`join`](./docs/docs/releases/1.0/02-upgrading-from-0.3.md#leftjoin-kept) with `alias` and `leftJoin`, which joins a relation without selecting its columns.
+- [`SnakeNamingStrategy`](./docs/docs/data-source/2-data-source-options.md#common-data-source-options) is built in and names tables and columns in snake_case, the same way `typeorm-naming-strategies` does.
+
+## Installation
+
+Install the package under the `typeorm` alias so that existing imports keep working:
+
+```json
+"dependencies": {
+    "typeorm": "npm:@dvantage/typeorm@^1.4.0"
+}
+```
+
+## What is TypeORM?
 
 TypeORM is an [ORM](https://en.wikipedia.org/wiki/Object-relational_mapping) that can run in Node.js, Browser, Cordova, Ionic, React Native, NativeScript, Expo, and Electron platforms and can be used with TypeScript and JavaScript (ES2023). Its goal is to always support the latest JavaScript features and provide additional features that help you to develop any kind of application that uses databases - from small applications with a few tables to large-scale enterprise applications with multiple databases.
 
