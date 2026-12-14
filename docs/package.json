@@ -45,13 +45,8 @@
     "@docusaurus/types": "^3.10.2",
     "typescript": "^5.9.3"
   },
-  "packageManager": "pnpm@10.34.5",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": ">=20.0"
-  },
-  "pnpm": {
-    "ignoredBuiltDependencies": [
-      "core-js"
-    ]
   }
 }

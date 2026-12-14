@@ -12,3 +12,11 @@
 packages:
     - "packages/*"
     - "playground"
+allowBuilds:
+    better-sqlite3: true
+    "@sap/hana-client": false
+    cpu-features: false
+    libpq: false
+    oracledb: false
+    protobufjs: false
+    ssh2: false
