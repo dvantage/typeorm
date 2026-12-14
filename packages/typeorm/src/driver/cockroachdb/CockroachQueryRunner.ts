@@ -25,6 +25,7 @@ import { InstanceChecker } from "../../util/InstanceChecker"
 import { OrmUtils } from "../../util/OrmUtils"
 import { VersionUtils } from "../../util/VersionUtils"
 import { Query } from "../Query"
+import type { ChangefeedJob } from "../types/ChangefeedJob"
 import type { ColumnType } from "../types/ColumnTypes"
 import type { IsolationLevel } from "../types/IsolationLevel"
 import { validateIsolationLevel } from "../validate-isolation-level"
@@ -3173,6 +3174,32 @@ export class CockroachQueryRunner
             }
             throw error
         }
+    }
+
+    /**
+     * Returns the changefeed jobs that `SHOW CHANGEFEED JOBS` lists.
+     */
+    async getChangefeedJobs(): Promise<ChangefeedJob[]> {
+        const changefeedJobRows: ObjectLiteral[] = await this.query(
+            `SELECT "job_id", "status", "sink_uri", "full_table_names", "high_water_timestamp", "error" FROM [SHOW CHANGEFEED JOBS]`,
+        )
+        return changefeedJobRows.map((changefeedJobRow) => ({
+            jobId: changefeedJobRow["job_id"],
+            status: changefeedJobRow["status"],
+            sinkUri: changefeedJobRow["sink_uri"],
+            fullTableNames: changefeedJobRow["full_table_names"],
+            highWaterTimestamp: changefeedJobRow["high_water_timestamp"],
+            error: changefeedJobRow["error"],
+        }))
+    }
+
+    /**
+     * Cancels the job with the given id.
+     *
+     * @param jobId
+     */
+    async cancelJob(jobId: string): Promise<void> {
+        await this.query(`CANCEL JOB $1`, [jobId])
     }
 
     // -------------------------------------------------------------------------

@@ -1331,6 +1331,46 @@ By default `timeTravelQuery()` uses `follower_read_timestamp()` function if no a
 For another supported timestamp arguments and additional information please refer to
 [CockroachDB](https://www.cockroachlabs.com/docs/stable/as-of-system-time.html) docs.
 
+## Creating changefeeds (CockroachDB only)
+
+`createChangefeed` creates a [CockroachDB changefeed](https://www.cockroachlabs.com/docs/stable/create-changefeed) from a select query and returns the id of its job.
+The changefeed sends every change of the selected rows to the given sink, such as a webhook:
+
+```typescript
+const changefeedJobId = await dataSource
+    .createQueryBuilder()
+    .select("account.id", "id")
+    .addSelect("account.balance", "balance")
+    .addSelect("(cdc_prev).balance", "previous_balance")
+    .from(Account, "account")
+    .where("(cdc_prev).balance IS NULL")
+    .orWhere("account.balance IS DISTINCT FROM (cdc_prev).balance")
+    .createChangefeed("webhook-https://example.com/account-changes", {
+        cursor: logicalTimestamp,
+        updated: true,
+        webhookAuthHeader: "Bearer secret-token",
+        webhookSinkConfig: { Flush: { Messages: 100, Frequency: "1s" } },
+    })
+```
+
+It runs the following SQL query, with the sink and the option values passed as parameters:
+
+```sql
+CREATE CHANGEFEED INTO $1 WITH updated, cursor = $2, webhook_auth_header = $3, webhook_sink_config = $4
+AS SELECT "account"."id" AS "id", "account"."balance" AS "balance", (cdc_prev).balance AS "previous_balance"
+FROM "account" AS "account"
+WHERE (cdc_prev).balance IS NULL OR "account"."balance" IS DISTINCT FROM (cdc_prev).balance
+```
+
+The query cannot have parameters, and `createChangefeed` cannot run inside a transaction.
+
+To list the changefeed jobs and cancel one, use `getChangefeedJobs` and `cancelJob` of the entity manager:
+
+```typescript
+const changefeedJobs = await dataSource.manager.getChangefeedJobs()
+await dataSource.manager.cancelJob(changefeedJobId)
+```
+
 ## Debugging
 
 You can get the generated SQL from the query builder by calling `getQuery()` or `getQueryAndParameters()`.

@@ -411,6 +411,18 @@ await manager.clear(User)
 await manager.clear(User, { cascade: true })
 ```
 
+- `getChangefeedJobs` - Lists the changefeed jobs that `SHOW CHANGEFEED JOBS` returns, with the id, status, sink, watched tables, high-water timestamp and error of each job. Supported by CockroachDB only.
+
+```typescript
+const changefeedJobs = await manager.getChangefeedJobs()
+```
+
+- `cancelJob` - Cancels the job with the given id, such as the job of a changefeed created by [`createChangefeed`](../query-builder/1-select-query-builder.md#creating-changefeeds-cockroachdb-only). Supported by CockroachDB only.
+
+```typescript
+await manager.cancelJob(changefeedJobId)
+```
+
 - `getRepository` - Gets `Repository` to perform operations on a specific entity.
   Learn more about [Repositories](./2-working-with-repository.md).
 

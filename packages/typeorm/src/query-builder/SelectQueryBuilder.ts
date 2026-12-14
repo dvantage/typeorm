@@ -8,6 +8,7 @@ import type { MysqlDriver } from "../driver/mysql/MysqlDriver"
 import type { ReactNativeDriver } from "../driver/react-native/ReactNativeDriver"
 import type { AbstractSqliteDriver } from "../driver/sqlite-abstract/AbstractSqliteDriver"
 import type { SqlServerDriver } from "../driver/sqlserver/SqlServerDriver"
+import type { ChangefeedOptions } from "../driver/types/ChangefeedOptions"
 import { TypeORMError } from "../error"
 import { EntityNotFoundError } from "../error/EntityNotFoundError"
 import { EntityPropertyNotFoundError } from "../error/EntityPropertyNotFoundError"
@@ -2039,6 +2040,72 @@ export class SelectQueryBuilder<Entity extends ObjectLiteral>
     }
 
     /**
+     * Creates a CockroachDB changefeed that sends the changes of the rows this query selects
+     * to the given sink and returns the id of its job.
+     * The query cannot have parameters, and the changefeed cannot be created inside a transaction.
+     *
+     * @param sinkUri
+     * @param options
+     */
+    async createChangefeed(
+        sinkUri: string,
+        options: ChangefeedOptions = {},
+    ): Promise<string> {
+        if (this.dataSource.driver.options.type !== "cockroachdb")
+            throw new TypeORMError(
+                "createChangefeed is supported only by CockroachDB",
+            )
+
+        const [changefeedQuery, changefeedQueryParameters] = this.clone()
+            .timeTravelQuery(false)
+            .mergeExpressionMap({ changefeedQuery: true })
+            .getQueryAndParameters()
+        if (changefeedQueryParameters.length > 0)
+            throw new TypeORMError("A changefeed query cannot have parameters")
+
+        const statementParameters: string[] = [sinkUri]
+        const optionExpressions: string[] = []
+        if (options.updated) optionExpressions.push("updated")
+        if (options.cursor !== undefined) {
+            statementParameters.push(options.cursor)
+            optionExpressions.push(`cursor = $${statementParameters.length}`)
+        }
+        if (options.webhookAuthHeader !== undefined) {
+            statementParameters.push(options.webhookAuthHeader)
+            optionExpressions.push(
+                `webhook_auth_header = $${statementParameters.length}`,
+            )
+        }
+        if (options.webhookSinkConfig !== undefined) {
+            statementParameters.push(JSON.stringify(options.webhookSinkConfig))
+            optionExpressions.push(
+                `webhook_sink_config = $${statementParameters.length}`,
+            )
+        }
+        const withExpression =
+            optionExpressions.length > 0
+                ? ` WITH ${optionExpressions.join(", ")}`
+                : ""
+
+        const queryRunner = this.obtainQueryRunner()
+        try {
+            if (queryRunner.isTransactionActive)
+                throw new TypeORMError(
+                    "A changefeed cannot be created inside a transaction",
+                )
+
+            const createdChangefeedJobs: { job_id: string }[] =
+                await queryRunner.query(
+                    `CREATE CHANGEFEED INTO $1${withExpression} AS ${changefeedQuery}`,
+                    statementParameters,
+                )
+            return createdChangefeedJobs[0].job_id
+        } finally {
+            if (queryRunner !== this.queryRunner) await queryRunner.release()
+        }
+    }
+
+    /**
      * Enables or disables query result caching.
      */
     cache(enabled: boolean): this
@@ -2282,7 +2349,7 @@ export class SelectQueryBuilder<Entity extends ObjectLiteral>
 
                 return (
                     this.getTableName(alias.tablePath!) +
-                    " " +
+                    (this.expressionMap.changefeedQuery ? " AS " : " ") +
                     this.escape(alias.name)
                 )
             })

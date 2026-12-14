@@ -20,6 +20,7 @@
 
 - `transaction()` [retries its callback](./docs/docs/transactions.mdx#transaction-retries) after a CockroachDB `40001` serialization failure.
 - [`setLockRows`](./docs/docs/query-builder/1-select-query-builder.md#setlockrows) limits a pessimistic lock on CockroachDB to the rows a query returns.
+- [`createChangefeed`](./docs/docs/query-builder/1-select-query-builder.md#creating-changefeeds-cockroachdb-only) creates a CockroachDB changefeed from a select query, and the entity manager lists and cancels changefeed jobs with `getChangefeedJobs` and `cancelJob`.
 - Find options still accept [string arrays](./docs/docs/releases/1.0/02-upgrading-from-0.3.md#string-based-select-kept) for `select` and `relations`, alongside the object syntax.
 - Find options still support [`join`](./docs/docs/releases/1.0/02-upgrading-from-0.3.md#leftjoin-kept) with `alias` and `leftJoin`, which joins a relation without selecting its columns.
 - [`SnakeNamingStrategy`](./docs/docs/data-source/2-data-source-options.md#common-data-source-options) is built in and names tables and columns in snake_case, the same way `typeorm-naming-strategies` does.

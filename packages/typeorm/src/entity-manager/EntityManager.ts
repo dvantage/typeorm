@@ -28,6 +28,8 @@ import type { UpdateResult } from "../query-builder/result/UpdateResult"
 import type { DeleteResult } from "../query-builder/result/DeleteResult"
 import type { FindOptionsWhere } from "../find-options/FindOptionsWhere"
 import type { IsolationLevel } from "../driver/types/IsolationLevel"
+import type { ChangefeedJob } from "../driver/types/ChangefeedJob"
+import type { CockroachQueryRunner } from "../driver/cockroachdb/CockroachQueryRunner"
 import { ObjectUtils } from "../util/ObjectUtils"
 import type { UpsertOptions } from "../repository/UpsertOptions"
 import type { UpdateOptions } from "../repository/UpdateOptions"
@@ -1482,6 +1484,44 @@ export class EntityManager {
             this.queryRunner ?? this.dataSource.createQueryRunner()
         try {
             return await queryRunner.clearTable(metadata.tablePath, options)
+        } finally {
+            if (!this.queryRunner) await queryRunner.release()
+        }
+    }
+
+    /**
+     * Returns the CockroachDB changefeed jobs that `SHOW CHANGEFEED JOBS` lists.
+     */
+    async getChangefeedJobs(): Promise<ChangefeedJob[]> {
+        if (this.dataSource.driver.options.type !== "cockroachdb")
+            throw new TypeORMError(
+                "getChangefeedJobs is supported only by CockroachDB",
+            )
+
+        const queryRunner =
+            this.queryRunner ?? this.dataSource.createQueryRunner()
+        try {
+            return await (
+                queryRunner as CockroachQueryRunner
+            ).getChangefeedJobs()
+        } finally {
+            if (!this.queryRunner) await queryRunner.release()
+        }
+    }
+
+    /**
+     * Cancels the CockroachDB job with the given id.
+     *
+     * @param jobId
+     */
+    async cancelJob(jobId: string): Promise<void> {
+        if (this.dataSource.driver.options.type !== "cockroachdb")
+            throw new TypeORMError("cancelJob is supported only by CockroachDB")
+
+        const queryRunner =
+            this.queryRunner ?? this.dataSource.createQueryRunner()
+        try {
+            await (queryRunner as CockroachQueryRunner).cancelJob(jobId)
         } finally {
             if (!this.queryRunner) await queryRunner.release()
         }

@@ -134,6 +134,8 @@ export type * from "./driver/types/DatabaseType"
 export type * from "./driver/types/GeoJsonTypes"
 export type * from "./driver/types/ReplicationMode"
 export type * from "./driver/types/TransactionRetryPolicy"
+export type * from "./driver/types/ChangefeedOptions"
+export type * from "./driver/types/ChangefeedJob"
 export * from "./driver/sqlserver/MssqlParameter"
 export type * from "./subscriber/event/QueryEvent"
 

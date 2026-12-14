@@ -243,6 +243,11 @@ export class QueryExpressionMap {
     subQuery: boolean = false
 
     /**
+     * Indicates if query builder creates the query of a CockroachDB changefeed.
+     */
+    changefeedQuery: boolean = false
+
+    /**
      * Indicates if property names are prefixed with alias names during property replacement.
      * By default this is enabled, however we need this because aliases are not supported in UPDATE and DELETE queries,
      * but user can use them in WHERE expressions.
@@ -526,6 +531,7 @@ export class QueryExpressionMap {
         map.enableRelationIdValues = this.enableRelationIdValues
         map.extraAppendedAndWhereCondition = this.extraAppendedAndWhereCondition
         map.subQuery = this.subQuery
+        map.changefeedQuery = this.changefeedQuery
         map.aliasNamePrefixingEnabled = this.aliasNamePrefixingEnabled
         map.cache = this.cache
         map.cacheId = this.cacheId
