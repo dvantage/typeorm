@@ -1,3 +1,9 @@
+# [1.5.0](https://github.com/dvantage/typeorm/compare/1.4.0...1.5.0) (2026-12-14)
+
+### Features
+
+- **cockroachdb:** implement changefeeds with job listing and canceling
+
 # [1.4.0](https://github.com/dvantage/typeorm/compare/1.3.0...1.4.0) (2026-11-17)
 
 ### Features

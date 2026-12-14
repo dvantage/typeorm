@@ -31,7 +31,7 @@ Install the package under the `typeorm` alias so that existing imports keep work
 
 ```json
 "dependencies": {
-    "typeorm": "npm:@dvantage/typeorm@^1.4.0"
+    "typeorm": "npm:@dvantage/typeorm@^1.5.0"
 }
 ```
 
